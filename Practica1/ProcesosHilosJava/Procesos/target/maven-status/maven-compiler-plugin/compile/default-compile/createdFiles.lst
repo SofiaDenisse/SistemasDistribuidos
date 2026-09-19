@@ -1,0 +1,13 @@
+ComunicacionProcesos\PH_TuberiaAbierta.class
+ProductorConsumidor\ProductorConsumidor.class
+com\mycompany\procesos\Procesos.class
+ComunicacionProcesos\ProcesoPadre.class
+ProductorConsumidor\Entidades.class
+Semaforos\EjemploSemaforo.class
+Hilos\EjemploRunnable.class
+ProductorConsumidor\ProductorConsumidor_3Sem.class
+com\mycompany\procesos\ProcesoPadre.class
+Hilos\TareaImprimir.class
+ComunicacionProcesos\ProcesoHijo.class
+ComunicacionProcesos\PP_TuberiaAbierta.class
+com\mycompany\procesos\ProcesoHijo.class
