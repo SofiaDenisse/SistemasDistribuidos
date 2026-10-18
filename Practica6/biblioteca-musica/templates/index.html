@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Biblioteca de Música</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; background:#111; color:#eee; }
+    h1 { margin-bottom: .2rem; }
+    .card { background:#1e1e1e; border-radius:10px; padding:1rem; margin:1rem 0; }
+    input, button { padding:.5rem; border-radius:6px; border:1px solid #444; background:#2a2a2a; color:#eee; }
+    button { cursor:pointer; background:#4f46e5; border:none; }
+    button.rojo { background:#b91c1c; }
+    ul { list-style:none; padding:0; }
+    li { display:flex; justify-content:space-between; align-items:center; padding:.6rem 0; border-bottom:1px solid #333; }
+    audio { width:100%; margin-top:.5rem; }
+    #estado { color:#9ca3af; font-size:.9rem; }
+  </style>
+</head>
+<body>
+  <h1>🎵 Biblioteca de Música</h1>
+  <p id="estado">Cargando...</p>
+
+  <div class="card">
+    <strong>Reproduciendo:</strong> <span id="actual">nada</span>
+    <audio id="reproductor" controls></audio>
+  </div>
+
+  <div class="card">
+    <h3>Subir canción</h3>
+    <form id="formSubir">
+      <input name="titulo" placeholder="Título (opcional)">
+      <input name="artista" placeholder="Artista (opcional)">
+      <input type="file" name="archivo" accept=".mp3,.wav,.ogg,.m4a,.flac" required>
+      <button type="submit">Subir</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>Canciones</h3>
+    <ul id="lista"></ul>
+  </div>
+
+<script>
+  // URL del servidor. Vacío = el mismo servidor que sirvió esta página.
+  // Si tienes varios servidores, aquí puedes poner otra URL, ej: "http://localhost:5001"
+  const API = "";
+
+  async function cargar() {
+    const resp = await fetch(`${API}/api/canciones`);          // GET
+    const canciones = await resp.json();
+    document.getElementById("estado").textContent = `${canciones.length} canción(es) en la biblioteca`;
+    const ul = document.getElementById("lista");
+    ul.innerHTML = "";
+    canciones.forEach(c => {
+      const li = document.createElement("li");
+      li.innerHTML = `<span><strong>${c.titulo}</strong> — ${c.artista}</span>
+        <span><button data-play="${c.id}">▶ Reproducir</button>
+        <button class="rojo" data-del="${c.id}">🗑</button></span>`;
+      ul.appendChild(li);
+    });
+  }
+
+  document.getElementById("lista").addEventListener("click", async (e) => {
+    const play = e.target.dataset.play, del = e.target.dataset.del;
+    if (play) {
+      const r = document.getElementById("reproductor");
+      r.src = `${API}/api/canciones/${play}/audio`;             // GET del audio
+      r.play();
+      const meta = await (await fetch(`${API}/api/canciones/${play}`)).json();
+      document.getElementById("actual").textContent = `${meta.titulo} — ${meta.artista}`;
+    }
+    if (del) {
+      await fetch(`${API}/api/canciones/${del}`, { method: "DELETE" });   // DELETE
+      cargar();
+    }
+  });
+
+  document.getElementById("formSubir").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const resp = await fetch(`${API}/api/canciones`, { method: "POST", body: new FormData(e.target) }); // POST
+    if (!resp.ok) { alert((await resp.json()).error); return; }
+    e.target.reset();
+    cargar();
+  });
+
+  cargar();
+</script>
+</body>
+</html>
